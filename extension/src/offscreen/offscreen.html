@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>BrowserPilot Sandbox Host</title>
+</head>
+<body>
+<!--
+  离屏文档：Service Worker 无法直接持有 DOM / iframe，用 chrome.offscreen
+  开一个隐藏文档来承载沙箱 iframe，并做双向消息中继。
+
+  SW  ←(chrome.runtime)←→  本页面  ←(postMessage)←→  沙箱 iframe
+-->
+<iframe id="bp-sandbox" src="/src/sandbox/sandbox.html" style="display:none"></iframe>
+<script src="offscreen.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "BrowserPilot Cloud",
+  "version": "1.8.0",
+  "description": "通过浏览器原生 API 实现远程控制，支持自动化脚本编写与定时触发。AI Agent 可通过 MCP 协议接管浏览器，完成页面导航、元素交互、数据提取、网络拦截等全场景操作。",
+  "incognito": "spanning",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage",
+    "scripting",
+    "debugger",
+    "alarms",
+    "notifications",
+    "webRequest",
+    "webNavigation",
+    "cookies",
+    "history",
+    "bookmarks",
+    "downloads",
+    "management",
+    "tabGroups",
+    "offscreen",
+    "system.display"
+  ],
+  "sandbox": {
+    "pages": [
+      "src/sandbox/sandbox.html"
+    ]
+  },
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background/index.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "BrowserPilot Cloud"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "src/options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/content/index.js",
+        "src/content/overlay.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/content/injected.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>BrowserPilot 设置</title>
+  <link rel="stylesheet" href="../shared/styles.css">
+  <style>
+    html {
+      background: var(--bg-secondary);
+    }
+
+    body {
+      margin: 0;
+      padding: 48px clamp(24px, 4vw, 72px) 96px;
+      width: 100%;
+      max-width: none;
+      box-sizing: border-box;
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    /* ========== 顶栏 ========== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .topbar .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar .titles {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .topbar .sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-tertiary);
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s var(--ease-out);
+    }
+
+    .status-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 0 2px var(--success-light);
+    }
+
+    .status-dot.connecting {
+      background: var(--warning);
+      box-shadow: 0 0 0 2px var(--warning-light);
+    }
+
+    .status-dot.offline {
+      background: var(--error);
+      box-shadow: 0 0 0 2px var(--error-light);
+    }
+
+    /* 状态详情（默认折叠） */
+    .status-panel {
+      margin: -14px 0 24px;
+      padding: 16px 22px;
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+    }
+
+    .status-panel[hidden] { display: none; }
+
+    .kv {
+      display: flex;
+      gap: 14px;
+      line-height: 1.9;
+    }
+
+    .kv > span:first-child {
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+      width: 76px;
+    }
+
+    .kv > span:last-child {
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    /* ========== 错误条 ========== */
+    .status-error {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: var(--error-light);
+      border-left: 3px solid var(--error);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .error-title {
+      font-weight: 600;
+      color: var(--error);
+      margin-bottom: 2px;
+    }
+
+    .error-message,
+    .error-extra {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    /* ========== 卡片分区 ========== */
+    .card {
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: 20px;
+      padding: 32px 36px 34px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel:not([hidden]) {
+      animation: panelIn 0.22s var(--ease-out);
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .card-title {
+      margin: 0 0 20px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.2px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field > label,
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field textarea,
+    .field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 15px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .field input[readonly] {
+      background: var(--bg-tertiary);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+    }
+
+    .grid-2 {
+      display: grid;
+      /* 全屏布局下按可用宽度自动增减列数，避免单个输入框被拉得过长 */
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    /* 单独成行的字段限制一个舒适宽度，避免超宽屏上出现极长输入框 */
+    .tab-panel > .field {
+      max-width: 820px;
+    }
+
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline input { flex: 1; }
+
+    /* 复选框行 */
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px 0;
+    }
+
+    .check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* 路径预览 */
+    .path-preview {
+      padding: 11px 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      word-break: break-all;
+      min-height: 45px;
+      box-sizing: border-box;
+    }
+
+    .path-preview strong {
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    /* 按钮 */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-row .btn {
+      padding: 11px 24px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    .btn-row .btn.grow { flex: 1; }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+      white-space: nowrap;
+      border-radius: 8px;
+      border: 1px solid var(--separator);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s var(--ease-out);
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ========== 提示条 ========== */
+    .alert {
+      display: none;
+      margin-bottom: 20px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .alert.show { display: block; }
+    .alert.success { background: var(--success-light); color: var(--success); }
+    .alert.error { background: var(--error-light); color: var(--error); }
+    .alert.info { background: var(--accent-light); color: var(--accent); }
+
+    /* ========== 使用说明 ========== */
+    .help-list {
+      margin: 0;
+      padding-left: 24px;
+      color: var(--text-secondary);
+      line-height: 2.2;
+      font-size: 13.5px;
+    }
+
+    .help-list li { padding-left: 4px; }
+
+    .help-list code {
+      padding: 2px 8px;
+      font-size: 12px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+    }
+
+    /* ========== 页签 ========== */
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 5px;
+      margin: 0 0 24px;
+      background: var(--bg-tertiary);
+      border-radius: 999px;
+    }
+
+    .tab {
+      position: relative;
+      padding: 10px 26px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s var(--ease-out);
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--accent);
+      background: var(--bg-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-panel[hidden] { display: none; }
+
+    /* ========== 日志页签 ========== */
+    .logs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .logs-header h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .logs-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      padding: 20px 18px;
+      border-radius: 14px;
+      text-align: left;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .logs-filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .logs-filters select,
+    .logs-filters input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--separator);
+      border-radius: 10px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+    }
+
+    .logs-filters input { flex: 2; }
+
+    .logs-filters select:focus,
+    .logs-filters input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .logs-table-container {
+      overflow-x: auto;
+      margin-bottom: 22px;
+      border: 1px solid var(--separator);
+      border-radius: 14px;
+    }
+
+    .logs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .logs-table th {
+      text-align: left;
+      padding: 14px 18px;
+      background: var(--bg-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .logs-table th:nth-child(1) { width: 175px; }
+    .logs-table th:nth-child(2) { width: 100px; }
+    .logs-table th:nth-child(4) { width: 90px; }
+    .logs-table th:nth-child(5) { width: 100px; }
+
+    .logs-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--separator);
+      color: var(--text-secondary);
+    }
+
+    .logs-table td:nth-child(1),
+    .logs-table td:nth-child(3) {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .logs-table tbody tr:last-child td { border-bottom: none; }
+
+    .logs-table tbody tr:hover {
+      background: var(--bg-secondary);
+    }
+
+    .empty-message {
+      text-align: center;
+      color: var(--text-tertiary);
+      padding: 48px 24px !important;
+    }
+
+    .log-type {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .log-type.command { background: #e3f2fd; color: #1976d2; }
+    .log-type.export { background: #f3e5f5; color: #7b1fa2; }
+    .log-type.network { background: #e8f5e9; color: #388e3c; }
+    .log-type.connection { background: #fff3e0; color: #f57c00; }
+    .log-type.settings { background: #fce4ec; color: #c2185b; }
+
+    .log-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .log-status.success { background: #e8f5e9; color: #2e7d32; }
+    .log-status.error { background: #ffebee; color: #c62828; }
+
+    .logs-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #pageInfo {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========== 操作列：命令 + 目标 ========== */
+    .op-main {
+      color: var(--text-primary);
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    .op-target {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* ========== 详情列：完整展示，不截断 ========== */
+    .detail-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .detail-text {
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+
+    .detail-text.is-error {
+      color: var(--error);
+    }
+
+    .link-btn {
+      align-self: flex-start;
+      padding: 2px 0;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .link-btn:hover { color: var(--accent-hover); }
+
+    /* ========== 智能表单 ========== */
+    .cred-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .cred-stats .stat-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .cred-stats .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .cred-stats .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .credentials-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .credential-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      transition: border-color 0.15s var(--ease-out);
+    }
+
+    .credential-item:hover {
+      border-color: var(--accent);
+    }
+
+    .credential-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .credential-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .credential-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .credential-url {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+    }
+
+    .credential-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .credential-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-item svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
+    }
+
+    .badge-warning {
+      background: rgba(234, 179, 8, 0.15);
+      color: #ca8a04;
+    }
+
+    .pwd-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pwd-wrap input {
+      flex: 1;
+      padding-right: 40px;
+    }
+
+    .pwd-toggle {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: var(--text-tertiary);
+    }
+
+    .pwd-toggle:hover {
+      color: var(--text-primary);
+    }
+
+    .pwd-toggle svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .empty-text {
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* ========== 表单动态构建器 ========== */
+    .tpl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tpl-btn {
+      padding: 7px 16px;
+      border: 1px solid var(--separator);
+      border-radius: 100px;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s var(--ease-out);
+    }
+
+    .tpl-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tpl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tpl-hint,
+    .builder-hint {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-tertiary);
+    }
+
+    .builder-section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--separator);
+    }
+
+    .builder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .builder-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .builder-count {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      background: var(--bg-secondary);
+      padding: 2px 10px;
+      border-radius: 100px;
+    }
+
+    .builder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .builder-empty {
+      padding: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--separator);
+    }
+
+    /* 单条字段 / 动作卡片 */
+    .b-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .b-item-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .b-item-index {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .b-item-head input.b-item-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .b-item-tools {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--separator);
+      border-radius: 6px;
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      transition: all 0.15s var(--ease-out);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.danger:hover {
+      border-color: var(--danger, #ef4444);
+      color: var(--danger, #ef4444);
+    }
+
+    .b-item-grid {
+      display: grid;
+      grid-template-columns: 130px 130px minmax(0, 1fr) 130px;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .b-item-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 90px;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .b-sub {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .b-sub > span {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .b-item .mono-input,
+    .builder-advanced .mono-input {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .b-item input[type="text"],
+    .b-item input[type="password"],
+    .b-item select,
+    .b-item input[type="number"] {
+      padding: 7px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    .pwd-cell {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pwd-cell input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .b-warn {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #ca8a04;
+    }
+
+    .builder-advanced {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--separator);
+    }
+
+    .builder-advanced summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+      user-select: none;
+    }
+
+    .builder-advanced summary::-webkit-details-marker { display: none; }
+
+    .builder-advanced summary::before {
+      content: '▸';
+      display: inline-block;
+      margin-right: 8px;
+      color: var(--text-tertiary);
+      transition: transform 0.15s var(--ease-out);
+    }
+
+    .builder-advanced[open] summary::before { transform: rotate(90deg); }
+
+    .builder-advanced-body {
+      padding-top: 16px;
+    }
+
+    .builder-advanced-body textarea {
+      width: 100%;
+      resize: vertical;
+    }
+
+    /* ========== 脱敏配置 ========== */
+    .mask-config {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--separator);
+    }
+
+    .mask-config summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      list-style: none;
+      user-select: none;
+    }
+
+    .mask-config summary::-webkit-details-marker { display: none; }
+
+    .mask-config summary::before {
+      content: '▸';
+      display: inline-block;
+      margin-right: 8px;
+      color: var(--text-tertiary);
+      transition: transform 0.15s var(--ease-out);
+    }
+
+    .mask-config[open] summary::before { transform: rotate(90deg); }
+
+    .mask-config-body {
+      padding: 18px 0 0;
+      max-width: 860px;
+    }
+
+    .mask-hint {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-tertiary);
+    }
+
+    /* ========== 详情弹窗 ========== */
+    .modal[hidden] { display: none; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(860px, 100%);
+      max-height: min(80vh, 900px);
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: panelIn 0.18s var(--ease-out);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .modal-header h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      overflow: auto;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--separator);
+      font-size: 13px;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-row dt {
+      color: var(--text-tertiary);
+      margin: 0;
+    }
+
+    .detail-row dd {
+      margin: 0;
+      color: var(--text-primary);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .detail-section-title {
+      margin: 20px 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .details-json {
+      margin: 0;
+      padding: 14px 16px;
+      max-height: 340px;
+      overflow: auto;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ========== 响应式 ========== */
+    /* 超宽屏：适当加大呼吸感 */
+    @media (min-width: 1800px) {
+      body { padding-top: 56px; }
+      .grid-2 { gap: 28px; }
+      .card { padding: 36px 44px 38px; }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 28px 20px 64px;
+      }
+
+      .grid-2 { grid-template-columns: 1fr; }
+      .logs-stats { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 24px 22px; border-radius: 16px; }
+      .topbar h1 { font-size: 24px; }
+      .tab-panel > .field { max-width: none; }
+      .b-item-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .logs-filters { flex-wrap: wrap; }
+      .logs-filters select,
+      .logs-filters input { flex: 1 1 100%; }
+      .logs-table { font-size: 12px; }
+      .logs-table th,
+      .logs-table td { padding: 10px 12px; }
+      .tab { padding: 9px 18px; font-size: 13px; }
+    }
+
+    /* ========== 工具列表 ========== */
+    .tools-intro {
+      margin-bottom: 20px;
+    }
+
+    .tools-description {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .tools-description code {
+      background: var(--bg-tertiary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'SF Mono', Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* 搜索栏 */
+    .tools-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tools-search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--separator);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 12px center no-repeat;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    .tools-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light, rgba(0,122,255,0.12));
+    }
+
+    .tools-total-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .tools-total-badge strong {
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    /* 分类容器 */
+    .tools-category {
+      margin-bottom: 28px;
+    }
+
+    .tools-category:last-child {
+      margin-bottom: 0;
+    }
+
+    .tools-category-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 0;
+    }
+
+    .tools-category-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tools-category-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+      flex: 1;
+    }
+
+    .tools-category-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: var(--bg-tertiary);
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+
+    .tools-category-toggle {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      transition: transform 0.2s;
+    }
+
+    .tools-category.collapsed .tools-category-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .tools-category.collapsed .tools-grid {
+      display: none;
+    }
+
+    /* 工具卡片网格 */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .tool-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--separator);
+      border-radius: 8px;
+      padding: 12px 14px;
+      transition: all 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .tool-card-icon {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+
+    .tool-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-name {
+      font-family: 'SF Mono', Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .tool-desc {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .tool-card.hidden {
+      display: none;
+    }
+
+    .tools-no-result {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-tertiary);
+      font-size: 14px;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+      .tools-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+      .tool-card:hover {
+        border-color: #3b82f6;
+        background: rgba(59, 130, 246, 0.08);
+      }
+
+      .tool-name {
+        color: #e2e8f0;
+      }
+
+      .tool-desc {
+        color: #94a3b8;
+      }
+    }
+
+    /* ========== 深色模式徽标适配 ========== */
+    @media (prefers-color-scheme: dark) {
+      .tab:hover { background: rgba(255, 255, 255, 0.06); }
+
+      .log-type.command { background: rgba(25, 118, 210, 0.24); color: #64b5f6; }
+      .log-type.export { background: rgba(123, 31, 162, 0.26); color: #ce93d8; }
+      .log-type.network { background: rgba(56, 142, 60, 0.24); color: #81c784; }
+      .log-type.connection { background: rgba(245, 124, 0, 0.24); color: #ffb74d; }
+      .log-type.settings { background: rgba(194, 24, 91, 0.24); color: #f48fb1; }
+
+      .log-status.success { background: rgba(46, 125, 50, 0.24); color: #81c784; }
+      .log-status.error { background: rgba(198, 40, 40, 0.24); color: #ef9a9a; }
+    }
+
+    /* ========== 脚本管理 ========== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      flex: 1;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-success {
+      background: #2e7d32;
+      color: white;
+      border: none;
+    }
+
+    .btn-success:hover {
+      background: #1b5e20;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      margin: 8px 0;
+    }
+
+    .text-muted {
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    /* 脚本列表
+       之前是 auto-fill 卡片网格，每张卡塞 7 个等宽按钮，300px 宽度下
+       挤成一团。改成单列列表：一行一个脚本，信息按列对齐，操作靠右。 */
+    .script-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card-bg, #fff);
+    }
+
+    .script-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+      transition: background 0.15s;
+    }
+
+    .script-row:last-child {
+      border-bottom: none;
+    }
+
+    .script-row:hover {
+      background: var(--bg-secondary, #f7f7f9);
+    }
+
+    /* 已禁用的脚本：整行压暗，一眼能看出它不会被执行 */
+    .script-row-disabled .script-row-main,
+    .script-row-disabled .script-row-meta {
+      opacity: 0.5;
+    }
+
+    /* ========== 状态灯 ========== */
+
+    .script-row-state {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      justify-self: center;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .script-row-state.off {
+      background: #9ca3af;
+    }
+
+    /* ========== 主体：名称 + 描述 + 徽章 ========== */
+
+    .script-row-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .script-row-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .script-row-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .script-row-pin {
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .script-row-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .script-row-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .permission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.7;
+    }
+
+    .permission-badge.high {
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+    }
+
+    .permission-badge.medium {
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+    }
+
+    .permission-badge.low {
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      line-height: 1.7;
+      background: rgba(120, 120, 128, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .tag-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+    }
+
+    /* ========== 元信息列 ========== */
+
+    .script-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      justify-self: end;
+    }
+
+    .script-row-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* ========== 操作列 ========== */
+
+    .script-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      justify-self: end;
+    }
+
+    .row-btn {
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+
+    .row-btn:hover {
+      background: var(--bg-secondary, #f0f0f3);
+      color: var(--text-primary);
+    }
+
+    .row-btn.primary {
+      color: var(--primary-color, #1976d2);
+      font-weight: 500;
+    }
+
+    .row-btn.primary:hover {
+      background: rgba(25, 118, 210, 0.1);
+    }
+
+    .row-btn.danger {
+      color: #dc2626;
+    }
+
+    .row-btn.danger:hover {
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    /* 主次操作之间的分隔线 */
+    .row-btn-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border-color, #e0e0e0);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* 列表头（列标题），桌面端显示 */
+    .script-list-head {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+      background: var(--bg-secondary, #f7f7f9);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .script-list-head .head-actions {
+      justify-self: end;
+    }
+
+    /* 窄屏：操作换到第二行，避免挤成一条 */
+    @media (max-width: 860px) {
+      .script-list-head {
+        display: none;
+      }
+
+      .script-row {
+        grid-template-columns: 20px minmax(0, 1fr);
+        row-gap: 8px;
+      }
+
+      .script-row-meta,
+      .script-row-actions {
+        grid-column: 2;
+        justify-self: start;
+      }
+
+      .script-row-actions {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* 脚本编辑器 */
+    .script-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--bg-secondary, #f5f5f5);
+      border-radius: 8px;
+    }
+
+    .script-meta .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .script-meta .field {
+      margin: 0;
+    }
+
+    .script-meta label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .script-meta input,
+    .script-meta select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--card-bg, #fff);
+    }
+
+    .script-permissions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .script-permissions:empty {
+      display: none;
+    }
+
+    .script-permissions .permission-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+
+    /* 代码编辑器 */
+    .script-editor-container {
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-secondary, #f5f5f5);
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .editor-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .editor-hint code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .script-code-editor {
+      width: 100%;
+      min-height: 300px;
+      padding: 16px;
+      border: none;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      tab-size: 2;
+    }
+
+    .script-code-editor:focus {
+      outline: none;
+    }
+
+    .script-code-editor::placeholder {
+      color: #6a6a6a;
+    }
+
+    /* 工具面板 */
+    .script-tool-panel {
+      position: fixed;
+      right: 20px;
+      top: 100px;
+      width: 320px;
+      max-height: calc(100vh - 140px);
+      background: var(--card-bg, #fff);
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .tool-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .tool-panel-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tool-search {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .tool-search input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .tool-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tool-item:hover {
+      background: var(--bg-secondary, #f5f5f5);
+    }
+
+    .tool-item-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .tool-item-icon.high { background: rgba(220, 38, 38, 0.12); }
+    .tool-item-icon.medium { background: rgba(245, 158, 11, 0.12); }
+    .tool-item-icon.low { background: rgba(16, 185, 129, 0.12); }
+
+    .tool-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-item-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tool-item-level {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* 执行记录 */
+    .execution-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .execution-item {
+      padding: 16px;
+      background: var(--card-bg, #fff);
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 8px;
+    }
+
+    .execution-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .execution-status {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .execution-status.success {
+      background: rgba(46, 125, 50, 0.12);
+      color: #2e7d32;
+    }
+
+    .execution-status.failed {
+      background: rgba(198, 40, 40, 0.12);
+      color: #c62828;
+    }
+
+    .execution-status.running {
+      background: rgba(25, 118, 210, 0.12);
+      color: #1976d2;
+    }
+
+    .execution-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .execution-duration {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .execution-logs {
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #1e1e1e;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .execution-log-entry {
+      color: #d4d4d4;
+    }
+
+    .execution-log-entry.error {
+      color: #f48771;
+    }
+
+    .execution-log-entry.warn {
+      color: #f59e0b;
+    }
+
+    .execution-result {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--bg-secondary, #f5f5f5);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .execution-result-label {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .execution-result-value {
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .script-list {
+        background: var(--card-bg, #2d2d2d);
+      }
+
+      .script-list-head {
+        background: var(--bg-secondary, #1e1e1e);
+      }
+
+      .row-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .script-meta {
+        background: var(--bg-secondary, #1e1e1e);
+      }
+
+      .script-code-editor {
+        background: #0d1117;
+      }
+
+      .script-tool-panel {
+        background: var(--card-bg, #2d2d2d);
+      }
+
+      .execution-item {
+        background: var(--card-bg, #2d2d2d);
+      }
+
+      .permission-badge.high {
+        background: rgba(220, 38, 38, 0.2);
+      }
+
+      .permission-badge.medium {
+        background: rgba(245, 158, 11, 0.2);
+      }
+
+      .permission-badge.low {
+        background: rgba(16, 185, 129, 0.2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶栏：标题 + 连接状态（点击展开详情） -->
+  <div class="topbar">
+    <img class="logo" src="../../icons/icon128.png" alt="BrowserPilot">
+    <div class="titles">
+      <h1>设置</h1>
+      <p class="sub">连接与导出配置</p>
+    </div>
+    <button class="status-chip" id="statusChip" type="button" title="点击查看连接详情">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">检查中...</span>
+    </button>
+  </div>
+
+  <!-- 状态详情（默认隐藏） -->
+  <div class="status-panel" id="statusPanel" hidden>
+    <div class="kv">
+      <span>设备 ID</span>
+      <span class="mono" id="statusDevice">-</span>
+    </div>
+    <div class="kv">
+      <span>详情</span>
+      <span id="statusDetail">-</span>
+    </div>
+  </div>
+
+  <!-- 上次重载未恢复告警（默认隐藏）：重载后 SW 没起来时，这里是唯一的可见提示 -->
+  <div class="status-error" id="reloadStallBanner" style="display:none">
+    <div class="error-title">上次重载没有恢复</div>
+    <div class="error-message" id="reloadStallMsg"></div>
+    <div class="error-extra">
+      扩展后台可能已无法启动。请打开 chrome://extensions 手动重载 BrowserPilot；
+      若卡片上有红色报错，按其提示修复代码后再重载。
+    </div>
+  </div>
+
+  <!-- 连接失败提示 -->
+  <div class="status-error" id="statusError">
+    <div class="error-title" id="statusErrorTitle"></div>    <div class="error-message" id="statusErrorMsg"></div>
+    <div class="error-extra" id="statusErrorExtra"></div>
+  </div>
+
+  <!-- 页签 -->
+  <div class="tabs" role="tablist" aria-label="设置分类">
+    <button class="tab" id="tabConnect" role="tab" data-tab="connect"
+            aria-controls="panelConnect" aria-selected="true">连接</button>
+    <button class="tab" id="tabExport" role="tab" data-tab="export"
+            aria-controls="panelExport" aria-selected="false">页面截图</button>
+    <button class="tab" id="tabLogs" role="tab" data-tab="logs"
+            aria-controls="panelLogs" aria-selected="false">操作日志</button>
+    <button class="tab" id="tabCredentials" role="tab" data-tab="credentials"
+            aria-controls="panelCredentials" aria-selected="false">智能表单</button>
+    <button class="tab" id="tabScripts" role="tab" data-tab="scripts"
+            aria-controls="panelScripts" aria-selected="false">自动化脚本</button>
+    <button class="tab" id="tabTools" role="tab" data-tab="tools"
+            aria-controls="panelTools" aria-selected="false">工具</button>
+    <button class="tab" id="tabHelp" role="tab" data-tab="help"
+            aria-controls="panelHelp" aria-selected="false">说明</button>
+  </div>
+
+  <!-- 操作结果提示（两个页签共用） -->
+  <div class="alert" id="alert"></div>
+
+  <!-- 页签 1：连接 -->
+  <section class="tab-panel card" id="panelConnect" role="tabpanel" aria-labelledby="tabConnect">
+    <!-- 功能说明 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">🔗 连接配置 - 建立浏览器与服务器通信</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>配置服务器地址、查看设备信息、管理 MCP 连接配置，让 AI Agent 能够远程控制浏览器
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="serverUrl">服务器地址</label>
+      <input type="text" id="serverUrl" placeholder="http://localhost:17080">
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="deviceId">设备 ID</label>
+        <input type="text" id="deviceId" readonly placeholder="自动生成">
+      </div>
+      <div class="field">
+        <label for="deviceSecret">设备密钥</label>
+        <input type="password" id="deviceSecret" readonly placeholder="自动生成">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveBtn">保存</button>
+      <button class="btn btn-secondary" id="testBtn">测试连接</button>
+      <button class="btn btn-secondary" id="reconnectBtn" style="display:none;">重新连接</button>
+      <button class="btn btn-secondary" id="regenerateBtn" style="display:none;">重新生成密钥</button>
+      <button class="btn btn-danger" id="clearBtn">清除配置</button>
+    </div>
+
+    <!-- MCP 配置信息 -->
+    <div class="mcp-config-section" id="mcpConfigSection" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--separator);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary);">🤖 MCP 连接配置</h3>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-sm" id="mcpRotateBtn" style="display: none;">重新生成</button>
+          <button class="btn-sm" id="copyMcpConfigBtn" style="display: none;">复制配置</button>
+        </div>
+      </div>
+      <p style="margin: 0 0 12px; font-size: 12px; color: var(--text-secondary);">
+        将以下配置发送给 AI Agent，即可通过 MCP 协议控制浏览器
+      </p>
+      <div class="mcp-config-box" id="mcpConfigBox" style="display: none; background: var(--bg-tertiary); border-radius: 10px; padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.7; color: var(--text-secondary); white-space: pre-wrap; word-break: break-all;">
+      </div>
+      <p id="mcpConfigHint" style="margin: 0; font-size: 12px; color: var(--text-tertiary);">
+        连接服务器后将显示 MCP 配置信息
+      </p>
+    </div>
+  </section>
+
+  <!-- 页签 2：导出 -->
+  <section class="tab-panel card" id="panelExport" role="tabpanel" aria-labelledby="tabExport" hidden>
+    <!-- 功能说明 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">📸 页面截图 - 网页内容导出与保存</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>网页截图、PDF 导出、页面内容提取、数据备份、报告生成、网页存档等
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="defaultDownloadPath">保存位置（浏览器默认下载目录）</label>
+      <div class="inline">
+        <input type="text" id="defaultDownloadPath" readonly placeholder="加载中...">
+        <button class="btn-sm" id="openDownloadsBtn">打开目录</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="exportFolder">导出子文件夹</label>
+        <input type="text" id="exportFolder" placeholder="browserpilot/exports">
+      </div>
+      <div class="field">
+        <span class="field-label">完整保存路径</span>
+        <div class="path-preview" id="fullPathPreview">加载中...</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="screenshotFormat">截图格式</label>
+        <select id="screenshotFormat">
+          <option value="png">PNG（推荐，无损）</option>
+          <option value="jpeg">JPEG（较小文件）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="logFormat">日志格式</label>
+        <select id="logFormat">
+          <option value="json">JSON（结构化）</option>
+          <option value="txt">TXT（纯文本）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="consoleDuration">控制台采集时长</label>
+        <select id="consoleDuration">
+          <option value="3000">3 秒</option>
+          <option value="5000">5 秒（默认）</option>
+          <option value="10000">10 秒</option>
+          <option value="30000">30 秒</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="field-label">采集行为</span>
+        <label class="check" title="勾选后先刷新页面再采集，可抓首屏加载全过程的日志">
+          <input type="checkbox" id="consoleReload">
+          <span>采集前先刷新页面</span>
+        </label>
+      </div>
+    </div>
+
+    <p class="field-hint" style="margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+      导出文件会静默保存到下面的导出目录，不再弹文件选择框；保存成功后会通过系统通知告知完整路径，点通知可直接定位文件。
+    </p>
+  </section>
+
+  <!-- 页签 3：日志 -->
+  <section class="tab-panel card" id="panelLogs" role="tabpanel" aria-labelledby="tabLogs" hidden>
+    <!-- 功能说明 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">📊 操作日志 - 追踪浏览器操作记录</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>查看操作历史、统计使用频率、排查问题、审计操作行为、分析自动化任务执行情况
+      </div>
+    </div>
+
+    <div class="logs-header">
+      <h3>操作日志</h3>
+      <button class="btn btn-secondary btn-sm" id="refreshLogsBtn">刷新</button>
+    </div>
+    
+    <!-- 统计卡片 -->
+    <div class="logs-stats" id="logsStats">
+      <div class="stat-card">
+        <div class="stat-value" id="statTodayCommands">0</div>
+        <div class="stat-label">今日命令</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statSuccessRate">0%</div>
+        <div class="stat-label">成功率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statExportFiles">0</div>
+        <div class="stat-label">导出文件</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statActiveDevices">0</div>
+        <div class="stat-label">活跃设备</div>
+      </div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="logs-filters">
+      <select id="logDeviceFilter">
+        <option value="">全部设备</option>
+      </select>
+      <select id="logTypeFilter">
+        <option value="">全部类型</option>
+        <option value="command">命令</option>
+        <option value="export">导出</option>
+        <option value="network">网络</option>
+        <option value="connection">连接</option>
+        <option value="settings">设置</option>
+      </select>
+      <select id="logStatusFilter">
+        <option value="">全部状态</option>
+        <option value="success">成功</option>
+        <option value="error">失败</option>
+      </select>
+      <input type="text" id="logKeywordSearch" placeholder="搜索操作说明 / 命令名 / 目标 / 消息（支持中文）">
+    </div>
+
+    <!-- 日志列表 -->
+    <div class="logs-table-container">
+      <table class="logs-table" id="logsTable">
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>类型</th>
+            <th>操作</th>
+            <th>状态</th>
+            <th>耗时</th>
+            <th>详情</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody">
+          <tr><td colspan="6" class="empty-message">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 分页 -->
+    <div class="logs-pagination" id="logsPagination">
+      <button class="btn btn-secondary btn-sm" id="prevPageBtn" disabled>上一页</button>
+      <span id="pageInfo">第 1 页</span>
+      <button class="btn btn-secondary btn-sm" id="nextPageBtn">下一页</button>
+    </div>
+
+    <!-- 脱敏配置（默认折叠） -->
+    <details class="mask-config" id="maskConfig">
+      <summary>日志脱敏设置</summary>
+      <div class="mask-config-body">
+        <p class="mask-hint">
+          脱敏在后端<strong>写入时</strong>执行，明文不会存进数据库；修改后只影响之后产生的日志。
+        </p>
+
+        <label class="check">
+          <input type="checkbox" id="maskEnabled">
+          <span>启用参数脱敏</span>
+        </label>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="maskMode">打码样式</label>
+            <select id="maskMode">
+              <option value="hint">带长度提示（如 ***已隐藏***（12 字符））</option>
+              <option value="full">完全隐藏（***）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maskMaxString">单字段最大保留长度</label>
+            <input type="text" id="maskMaxString" placeholder="300">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="maskFields">敏感字段名（逗号分隔，命中即打码）</label>
+          <textarea id="maskFields" rows="3" placeholder="password,secret,token,value"></textarea>
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button class="btn btn-primary" id="saveMaskConfigBtn">保存脱敏配置</button>
+          <button class="btn btn-secondary" id="resetMaskConfigBtn">恢复默认</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 日志详情弹窗 -->
+  <div class="modal" id="logDetailModal" hidden>
+    <div class="modal-backdrop" id="logDetailBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="logDetailTitle">
+      <div class="modal-header">
+        <h4 id="logDetailTitle">日志详情</h4>
+        <button class="modal-close" id="logDetailClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="logDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- 页签 4：智能表单 -->
+  <section class="tab-panel card" id="panelCredentials" role="tabpanel" aria-labelledby="tabCredentials" hidden>
+    <!-- 功能说明 -->
+    <div class="cred-intro" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">🎯 智能表单 - 自动登录与表单填充</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>自动登录网站、批量填充表单、多账号切换、定时签到打卡、数据采集登录等重复性操作
+      </div>
+    </div>
+
+    <!-- 使用方法 -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+      <!-- 人工使用 -->
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+          <span>👤</span> 人工使用
+        </div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          <div>1. 点击「添加表单」创建登录配置</div>
+          <div>2. 填写网站 URL、账号密码</div>
+          <div>3. 访问目标网站时自动填充</div>
+          <div>4. 或点击扩展图标手动触发填充</div>
+        </div>
+      </div>
+
+      <!-- Agent 使用 -->
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent-hover);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+          <span>🤖</span> Agent 使用
+        </div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          <div>调用 MCP 工具：</div>
+          <div style="font-family: monospace; background: #fff; padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 12px;">
+            credentials_add<br>
+            credentials_fill<br>
+            credentials_list
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cred-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="credTotalCount">0</div>
+        <div class="stat-label">全部表单</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="credEnabledCount">0</div>
+        <div class="stat-label">已启用</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="credDisabledCount">0</div>
+        <div class="stat-label">已禁用</div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom: 20px;">
+      <button class="btn btn-primary" id="credAddBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        添加表单
+      </button>
+      <button class="btn btn-secondary" id="credExportBtn">导出</button>
+      <button class="btn btn-secondary" id="credImportBtn">导入</button>
+    </div>
+
+    <div class="credentials-list" id="credentialsList">
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <div>加载中...</div>
+      </div>
+    </div>
+
+    <!-- 表单编辑弹窗 -->
+    <div class="modal" id="credModal" hidden>
+      <div class="modal-backdrop" id="credModalBackdrop"></div>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="credModalTitle">
+        <div class="modal-header">
+          <h4 id="credModalTitle">添加表单</h4>
+          <button class="modal-close" id="credModalClose" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <form id="credentialForm">
+            <!-- 场景模板 -->
+            <div class="field">
+              <label>场景模板</label>
+              <div class="tpl-row" id="credTemplates">
+                <button type="button" class="tpl-btn" data-tpl="login">登录</button>
+                <button type="button" class="tpl-btn" data-tpl="register">注册</button>
+                <button type="button" class="tpl-btn" data-tpl="payment">支付信息</button>
+                <button type="button" class="tpl-btn" data-tpl="search">搜索</button>
+                <button type="button" class="tpl-btn" data-tpl="custom">空白自定义</button>
+              </div>
+              <p class="tpl-hint">选择模板会预填字段骨架，之后可自由增删改，不限制字段数量与类型。</p>
+            </div>
+
+            <!-- 基本信息 -->
+            <div class="grid-2">
+              <div class="field">
+                <label for="credName">表单名称</label>
+                <input type="text" id="credName" placeholder="例如：GitHub 主账号" required>
+              </div>
+              <div class="field">
+                <label for="credUrlPattern">URL 模式</label>
+                <input type="text" id="credUrlPattern" placeholder="例如：github.com 或 https://*.example.com/*" required>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="credMatchType">URL 匹配方式</label>
+                <select id="credMatchType">
+                  <option value="hostname">域名匹配</option>
+                  <option value="prefix">前缀匹配</option>
+                  <option value="exact">精确匹配</option>
+                  <option value="glob">通配符匹配</option>
+                  <option value="regex">正则匹配</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="credFillMode">填充模式</label>
+                <select id="credFillMode">
+                  <option value="auto">自动填充</option>
+                  <option value="prompt">提示填充</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 字段配置 -->
+            <div class="builder-section">
+              <div class="builder-head">
+                <div class="builder-title">
+                  字段配置
+                  <span class="builder-count" id="credFieldCount">0 个字段</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="credAddFieldBtn">+ 添加字段</button>
+              </div>
+              <div class="builder-list" id="credFieldList"></div>
+              <p class="builder-hint">
+                匹配方式支持 CSS / XPath / 文本 / 属性 / 智能 五种；一个字段可填多条规则，按顺序尝试。
+              </p>
+            </div>
+
+            <!-- 提交动作 -->
+            <div class="builder-section">
+              <div class="builder-head">
+                <div class="builder-title">
+                  提交动作
+                  <span class="builder-count" id="credActionCount">0 个动作</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="credAddActionBtn">+ 添加动作</button>
+              </div>
+              <div class="builder-list" id="credActionList"></div>
+              <p class="builder-hint">动作按列表顺序执行，可点击按钮、提交表单或等待；延迟用于等待页面响应。</p>
+            </div>
+
+            <!-- 高级选项 -->
+            <details class="builder-advanced" id="credAdvanced">
+              <summary>高级选项（iframe / 多步骤流程）</summary>
+              <div class="builder-advanced-body">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="credIframe">表单所在 iframe 选择器</label>
+                    <input type="text" id="credIframe" placeholder="留空表示表单在主页面">
+                  </div>
+                  <div class="field">
+                    <label for="credAutoSubmit">自动提交</label>
+                    <label class="check" style="margin-top: 8px;">
+                      <input type="checkbox" id="credAutoSubmit">
+                      <span>填充后自动提交表单</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="credSteps">多步骤流程（JSON 数组，留空表示单步填充）</label>
+                  <textarea id="credSteps" rows="5" class="mono-input" placeholder='[{"name":"第一步","wait_for":"#login-btn","fields":[...]}]'></textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="grid-2" style="margin-top: 20px;">
+              <label class="check">
+                <input type="checkbox" id="credEnabled" checked>
+                <span>启用此表单</span>
+              </label>
+            </div>
+
+            <div class="btn-row" style="margin-top: 20px;">
+              <button type="submit" class="btn btn-primary">保存</button>
+              <button type="button" class="btn btn-secondary" id="credCancelBtn">取消</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页签 5：脚本 -->
+  <section class="tab-panel card" id="panelScripts" role="tabpanel" aria-labelledby="tabScripts" hidden>
+    <!-- 功能说明 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">🤖 自动化脚本 - 编排复杂任务流程</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>多步骤自动化任务、定时执行、批量操作、数据采集、网页监控、智能表单处理等复杂场景
+      </div>
+    </div>
+
+    <!-- 脚本列表视图 -->
+    <div id="scriptListView">
+      <div class="section-header">
+        <h2>自动化脚本</h2>
+        <div class="btn-group">
+          <input type="file" id="scriptImportInput" accept="application/json,.json" hidden>
+          <button class="btn btn-secondary" id="scriptImportBtn">导入</button>
+          <button class="btn btn-secondary" id="scriptMarketplaceBtn">📚 脚本库</button>
+          <button class="btn btn-primary" id="scriptCreateBtn">+ 新建脚本</button>
+        </div>
+      </div>
+      
+      <div id="scriptListEmpty" class="empty-state" style="display:none;">
+        <p>还没有脚本</p>
+        <p class="text-muted">点击「新建脚本」创建你的第一个自动化脚本</p>
+      </div>
+      
+      <div id="scriptListWrap" class="script-list" style="display:none;">
+        <div class="script-list-head">
+          <span></span>
+          <span>脚本</span>
+          <span class="head-meta">触发 / 执行</span>
+          <span class="head-actions">操作</span>
+        </div>
+        <div id="scriptList"></div>
+      </div>
+    </div>
+
+    <!-- 脚本编辑器视图 -->
+    <div id="scriptEditorView" style="display:none;">
+      <div class="section-header">
+        <button class="btn btn-secondary" id="scriptBackBtn">← 返回列表</button>
+        <h2 id="scriptEditorTitle">编辑脚本</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="scriptValidateBtn">验证</button>
+          <button class="btn btn-primary" id="scriptSaveBtn">保存</button>
+          <button class="btn btn-success" id="scriptRunBtn">▶ 运行</button>
+        </div>
+      </div>
+
+      <!-- 脚本元数据 -->
+      <div class="script-meta">
+        <div class="field">
+          <label for="scriptName">脚本名称</label>
+          <input type="text" id="scriptName" placeholder="例如：每日签到">
+        </div>
+        <div class="field">
+          <label for="scriptDescription">描述</label>
+          <input type="text" id="scriptDescription" placeholder="简要描述脚本功能">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="scriptTimeout">超时时间（毫秒）</label>
+            <input type="number" id="scriptTimeout" value="30000" min="1000" max="300000">
+          </div>
+          <div class="field">
+            <label for="scriptTrigger">触发方式</label>
+            <select id="scriptTrigger">
+              <option value="manual">手动执行</option>
+              <option value="cron">定时执行</option>
+              <option value="pageMatch">页面匹配</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="scriptTriggerConfigField" style="display:none;">
+          <label for="scriptTriggerConfig">触发配置</label>
+          <input type="text" id="scriptTriggerConfig" placeholder="cron 表达式或 URL 匹配模式">
+        </div>
+      </div>
+
+      <!-- 权限提示 -->
+      <div id="scriptPermissions" class="script-permissions"></div>
+
+      <!-- 代码编辑器 -->
+      <div class="script-editor-container">
+        <div class="editor-toolbar">
+          <span class="editor-hint">使用 <code>ctx.tools.*</code> 调用工具，支持 await；返回值已解包，直接取字段</span>
+          <button class="btn btn-small" id="scriptInsertToolBtn">插入工具</button>
+        </div>
+        <textarea id="scriptCode" class="script-code-editor" placeholder="// 在这里编写脚本代码
+// 示例：
+// await ctx.tools.tabOpen({ url: 'https://example.com' });
+// const shot = await ctx.tools.pageScreenshot({ tabId: ctx.tabId });
+// const { text } = await ctx.tools.pageGetText({ tabId: ctx.tabId });
+// const injected = await ctx.tools.pageInjectJS({ tabId: ctx.tabId, code: '(function(){ return document.title; })()' });
+// return { text, injected };" spellcheck="false"></textarea>
+      </div>
+
+      <!-- 工具面板 -->
+      <div id="scriptToolPanel" class="script-tool-panel" style="display:none;">
+        <div class="tool-panel-header">
+          <h3>工具列表</h3>
+          <button class="btn btn-small" id="scriptCloseToolPanel">×</button>
+        </div>
+        <div class="tool-search">
+          <input type="text" id="scriptToolSearch" placeholder="搜索工具...">
+        </div>
+        <div id="scriptToolList" class="tool-list"></div>
+      </div>
+    </div>
+
+    <!-- 执行日志视图 -->
+    <div id="scriptExecutionView" style="display:none;">
+      <div class="section-header">
+        <button class="btn btn-secondary" id="scriptExecBackBtn">← 返回列表</button>
+        <h2 id="scriptExecTitle">执行记录</h2>
+        <button class="btn btn-danger btn-small" id="scriptClearExecBtn">清空记录</button>
+      </div>
+      <div id="scriptExecutionList" class="execution-list"></div>
+    </div>
+  </section>
+
+  <!-- 页签 6：说明 -->
+  <section class="tab-panel card" id="panelTools" role="tabpanel" aria-labelledby="tabTools" hidden>
+    <!-- 功能说明 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">🛠️ 工具集 - 浏览器自动化能力清单</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.6;">
+        <strong>适用场景：</strong>查看所有可用的自动化工具、了解工具参数、在脚本中通过 <code style="background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:3px;">ctx.tools</code> 调用实现复杂操作
+      </div>
+    </div>
+
+    <!-- 搜索栏 -->
+    <div class="tools-search-bar">
+      <input type="text" class="tools-search-input" id="toolsSearchInput" placeholder="搜索工具名称或描述...">
+      <div class="tools-total-badge" id="toolsTotalBadge">共 <strong id="toolsTotalCount">0</strong> 个工具</div>
+    </div>
+
+    <div id="toolsList"></div>
+    <div class="tools-no-result" id="toolsNoResult">😔 没有找到匹配的工具</div>
+  </section>
+
+  <section class="tab-panel card" id="panelHelp" role="tabpanel" aria-labelledby="tabHelp" hidden>
+    <!-- 项目介绍 -->
+    <div style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%); color: white; padding: 24px; border-radius: 8px; margin-bottom: 24px;">
+      <div style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">🚀 BrowserPilot - 浏览器自动化控制平台</div>
+      <div style="font-size: 14px; opacity: 0.95; line-height: 1.8;">
+        BrowserPilot 是一个浏览器远程控制平台，让 <strong>AI Agent</strong> 和 <strong>自动化脚本</strong> 能够像人一样操作真实浏览器。
+        通过 MCP 协议，AI 可以控制标签页、点击元素、填充表单、采集数据，实现复杂的自动化任务。
+      </div>
+    </div>
+
+    <!-- 核心能力 -->
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 8px;">🤖 AI Agent 控制</div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          通过 MCP 协议接入 Claude、GPT 等 AI，让 AI 直接操作浏览器完成复杂任务
+        </div>
+      </div>
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 8px;">📝 自动化脚本</div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          编写 JavaScript 脚本实现多步骤自动化流程，支持定时触发和条件执行
+        </div>
+      </div>
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 8px;">🎯 智能表单</div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          自动登录网站、批量填充表单、多账号切换、定时签到打卡
+        </div>
+      </div>
+      <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+        <div style="font-weight: 600; color: #333; margin-bottom: 8px;">📊 数据采集</div>
+        <div style="font-size: 13px; color: #666; line-height: 1.6;">
+          网页截图、PDF 导出、网络请求抓包、控制台日志、页面内容提取
+        </div>
+      </div>
+    </div>
+
+    <!-- 适用场景 -->
+    <div style="background: var(--bg-secondary); padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+      <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px; font-size: 15px;">💡 典型应用场景</div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 13px; color: var(--text-secondary);">
+        <div>• 自动化测试与回归</div>
+        <div>• 批量数据采集</div>
+        <div>• 定时签到打卡</div>
+        <div>• 网页监控与告警</div>
+        <div>• 表单自动填充</div>
+        <div>• 多账号批量操作</div>
+        <div>• 竞品数据抓取</div>
+        <div>• 内容自动发布</div>
+        <div>• 流程自动化 RPA</div>
+      </div>
+    </div>
+
+    <!-- 技术架构 -->
+    <div style="background: var(--bg-secondary); padding: 20px; border-radius: 8px;">
+      <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 12px; font-size: 15px;">🏗️ 技术架构</div>
+      <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8; font-family: monospace; background: var(--bg-primary); padding: 16px; border-radius: 6px;">
+        <div>AI Agent (Claude / GPT / DSH)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;↕ MCP Protocol (HTTP, 端口 17100)</div>
+        <div>MCP Server (独立运行)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;↕ REST API (HTTP)</div>
+        <div>BrowserPilot Server (Node.js, 端口 17100)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;↕ WebSocket 长连接</div>
+        <div>Chrome Extension (Manifest V3)</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;↕ Browser APIs</div>
+        <div style="color: var(--accent); font-weight: 600;">真实浏览器</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="options.js"></script>
+</body>
+</html>

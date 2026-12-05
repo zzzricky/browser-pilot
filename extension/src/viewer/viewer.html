@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>预览</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: rgba(0, 0, 0, 0.85);
+      --text-secondary: rgba(60, 60, 67, 0.6);
+      --separator: rgba(60, 60, 67, 0.12);
+      --accent: #007AFF;
+      --accent-hover: #0051D5;
+      --error: #FF3B30;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --surface: #2c2c2e;
+        --text: rgba(255, 255, 255, 0.92);
+        --text-secondary: rgba(255, 255, 255, 0.55);
+        --separator: rgba(255, 255, 255, 0.12);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ========== 头部 ========== */
+
+    header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--separator);
+      box-shadow: var(--shadow);
+      z-index: 1;
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--separator);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    /* ========== 内容区 ========== */
+
+    main {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    img.preview-image {
+      max-width: 100%;
+      height: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: block;
+    }
+
+    .placeholder {
+      margin: auto;
+      text-align: center;
+      color: var(--text-secondary);
+      max-width: 420px;
+      padding: 24px;
+    }
+
+    .placeholder .icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .placeholder .title {
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .placeholder .hint {
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .placeholder .path {
+      margin-top: 12px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--separator);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      text-align: left;
+    }
+
+    /* PDF 不做内联渲染，用卡片说明 */
+    .pdf-card {
+      margin: auto;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+      max-width: 460px;
+    }
+
+    .pdf-card .icon { font-size: 40px; display: block; margin-bottom: 12px; }
+    .pdf-card .title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .pdf-card .hint { font-size: 12px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px; }
+    .pdf-card .btn-row { display: flex; gap: 8px; justify-content: center; }
+
+    /* 文本文件预览（JSON / HAR / Markdown / 纯文本） */
+    .text-card {
+      width: 100%;
+      max-width: 960px;
+      background: var(--surface);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .text-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--separator);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .text-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .text-title .icon { font-size: 16px; }
+
+    .text-header .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .text-content {
+      margin: 0;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow: auto;
+      max-height: calc(100vh - 200px);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .text-card .path {
+      padding: 8px 14px;
+      border-top: 1px solid var(--separator);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="file-info">
+      <div class="file-name" id="fileName">预览</div>
+      <div class="file-meta" id="fileMeta"></div>
+    </div>
+    <div class="actions">
+      <button id="openBtn" hidden>用默认程序打开</button>
+      <button id="revealBtn" hidden>在文件夹中显示</button>
+      <button id="closeBtn" class="primary">关闭</button>
+    </div>
+  </header>
+  <main id="content"></main>
+  <script src="viewer.js" type="module"></script>
+</body>
+</html>

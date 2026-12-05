@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>BrowserPilot Sandbox</title>
+</head>
+<body>
+<!--
+  沙箱页面（manifest 的 sandbox.pages 声明）。
+
+  为什么需要这个页面：
+  MV3 扩展页面的默认 CSP 是 `script-src 'self'`，禁止 eval / new Function。
+  脚本模式的用户代码必须动态求值，因此放到沙箱页里执行 —— 沙箱页拥有独立
+  的安全策略（允许 unsafe-eval），且没有 chrome.* 权限，天然隔离。
+
+  通信链路：
+    Service Worker  ←→  offscreen 文档（宿主，可调 chrome.runtime）
+                     ←→  本页面（postMessage）
+
+  本页面内脚本使用内联写法，避免沙箱页唯一源（opaque origin）下 'self'
+  解析不一致导致脚本加载失败。
+-->
+<script>
+(function () {
+  'use strict';
+
+  var seq = 0;
+  var pendingTools = new Map();
+
+  function post(msg) {
+    parent.postMessage(msg, '*');
+  }
+
+  function makeTools(runId) {
+    return new Proxy({}, {
+      get: function (target, prop) {
+        // 避免被 Promise 当作 thenable 处理
+        if (prop === 'then' || typeof prop === 'symbol') return undefined;
+
+        if (prop === 'wait' || prop === 'sleep') {
+          return function (ms) {
+            return new Promise(function (resolve) { setTimeout(resolve, ms || 0); });
+          };
+        }
+
+        return function (payload) {
+          var callId = 'c' + (++seq);
+          var promise = new Promise(function (resolve, reject) {
+            pendingTools.set(callId, { resolve: resolve, reject: reject });
+          });
+          post({
+            type: 'tool',
+            runId: runId,
+            callId: callId,
+            tool: String(prop),
+            payload: payload || {}
+          });
+          return promise;
+        };
+      }
+    });
+  }
+
+  async function startRun(msg) {
+    var runId = msg.runId;
+    var ctx = {
+      tools: makeTools(runId),
+      log: function (entry) {
+        post({ type: 'log', runId: runId, entry: entry });
+      },
+      data: msg.data || {},
+      abort: function () {
+        throw new Error('脚本已被中止');
+      },
+      wait: function (ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); },
+      sleep: function (ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); },
+      // 触发上下文
+      trigger: msg.trigger,
+      tabId: msg.tabId,
+      matchedUrl: msg.matchedUrl,
+      triggerTime: msg.triggerTime,
+    };
+
+    try {
+      // eslint-disable-next-line no-new-func
+      var fn = new Function('ctx', 'return (async () => {\n' + msg.code + '\n})();');
+      var result = await fn(ctx);
+      post({
+        type: 'done',
+        runId: runId,
+        ok: true,
+        result: result === undefined ? null : result
+      });
+    } catch (err) {
+      post({
+        type: 'done',
+        runId: runId,
+        ok: false,
+        error: (err && err.message) || String(err)
+      });
+    }
+  }
+
+  window.addEventListener('message', function (ev) {
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'run') {
+      startRun(msg);
+      return;
+    }
+
+    if (msg.type === 'toolResult') {
+      var pending = pendingTools.get(msg.callId);
+      if (!pending) return;
+      pendingTools.delete(msg.callId);
+      if (msg.ok) {
+        pending.resolve(msg.data);
+      } else {
+        pending.reject(new Error(msg.error || '工具调用失败'));
+      }
+    }
+  });
+
+  post({ type: 'ready' });
+})();
+</script>
+</body>
+</html>
